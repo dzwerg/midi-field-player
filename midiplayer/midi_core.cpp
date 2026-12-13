@@ -106,11 +106,11 @@ int midi_parse(const MidiU8 *data,MidiU32 bytes,MidiEvent *out,
     if(!variable(data,end,&cur,&length)||length>end-cur)
      return fail(info,MIDI_TRUNCATED);
     if(kind==0x51u && length==3) {
-     if(count>=capacity || count>=65535u)return fail(info,MIDI_EVENTS_FULL);
+     if(count>=capacity)return fail(info,MIDI_EVENTS_FULL);
      MidiU32 tempo=((MidiU32)data[cur]<<16)|((MidiU32)data[cur+1]<<8)|data[cur+2];
      if(!tempo)return fail(info,MIDI_BAD_EVENT);
      MidiEvent *e=&out[count];e->tick=absolute;e->due_us=0;
-     e->extra=tempo;e->order=(MidiU16)count;e->note=e->velocity=e->channel=0;
+     e->extra=tempo;e->order=count;e->track=(MidiU16)tr;e->note=e->velocity=e->channel=0;
      e->kind=MIDI_TEMPO;++count;
     }
     cur+=length;
@@ -129,9 +129,9 @@ int midi_parse(const MidiU8 *data,MidiU32 bytes,MidiEvent *out,
    MidiU32 a=data[cur++],b=need==2?data[cur++]:0;
    if(a>127 || b>127)return fail(info,MIDI_BAD_EVENT);
    if(kind==0x80u || kind==0x90u) {
-    if(count>=capacity || count>=65535u)return fail(info,MIDI_EVENTS_FULL);
+    if(count>=capacity)return fail(info,MIDI_EVENTS_FULL);
     MidiEvent *e=&out[count];e->tick=absolute;e->due_us=0;e->extra=0;
-    e->order=(MidiU16)count;e->note=(MidiU8)a;e->velocity=(MidiU8)b;
+    e->order=count;e->track=(MidiU16)tr;e->note=(MidiU8)a;e->velocity=(MidiU8)b;
     e->channel=(MidiU8)(status&15u);
     e->kind=(MidiU8)((kind==0x90u && b!=0)?MIDI_NOTE_ON:MIDI_NOTE_OFF);
     ++count;++notes;

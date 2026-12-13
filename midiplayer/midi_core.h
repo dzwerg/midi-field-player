@@ -5,7 +5,8 @@ typedef unsigned int MidiU32;
 typedef unsigned short MidiU16;
 typedef unsigned char MidiU8;
 
-enum { MIDI_MAX_EVENTS = 6144, MIDI_MAX_TRACKS = 32, MIDI_FILE_LIMIT = 65536 };
+// Parser capacities are supplied by the caller; MIDI track count is a 16-bit SMF field.
+enum { MIDI_MAX_TRACKS = 65535 };
 enum { MIDI_NOTE_OFF = 0, MIDI_NOTE_ON = 1, MIDI_TEMPO = 2 };
 enum {
  MIDI_OK = 0, MIDI_SHORT_HEADER = 1, MIDI_BAD_HEADER = 2,
@@ -18,7 +19,8 @@ struct MidiEvent {
  MidiU32 tick;
  MidiU32 due_us;
  MidiU32 extra; // tempo for MIDI_TEMPO
- MidiU16 order;
+ MidiU32 order;
+ MidiU16 track;
  MidiU8 note, velocity, kind, channel;
 };
 struct MidiInfo {

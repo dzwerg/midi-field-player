@@ -1,9 +1,9 @@
 {
-  "about": "MIDI Player 1.3: piano roll, keyboard, marquee song title, single transport icon and clock",
+  "about": "MIDI Player 1.6.2: COM disk-entry STOP (not generic page exit), playlist retrigger and per-track Note-Off matching, red black keys, 2s gap",
   "name": "midiplayer",
-  "version": 14,
+  "version": 19,
   "interface": 1,
-  "build": "build_midiplayer_10",
+  "build": "build_midiplayer_11",
   "sources": [
     "midiplayer/midiplayer.cpp",
     "midiplayer/midi_core.cpp",
