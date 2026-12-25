@@ -1,32 +1,80 @@
 # MIDI FIELD PLAYER for OP-1 Field
 
-An open-field Level 5 sequencer pack that plays Standard MIDI Files from the `midiplayer` folder on the OP-1 Field.
+**Development version 1.6.2 · Pack 19 · open-field Level 5**
 
-## Release 1.3 (pack version 14)
+Play Standard MIDI Files through the OP-1 Field synth, follow the notes on a piano roll or an 88-key keyboard, and step through chords by ear.
 
-- Plays SMF format 0 and 1 MIDI files with tempo events and multiple tracks.
-- Graphical scrolling piano roll and keyboard.
-- Song-name marquee for long filenames, transport status icon and elapsed/total time.
-- Play/pause, once/loop, speed and live pitch transpose.
-- Contextual HELP screen (hold HELP while on the sequencer page).
-- Notes are played through the open-field sequencer note interface; MIDI output depends on the OP-1 Field's MIDI configuration.
+This guide covers the [development source](midiplayer/recipe.json). The [main branch](https://github.com/dzwerg/midi-field-player/tree/main) documents v1.3 (pack 14). The existing v1.3 Scrollfix binary uses different controls. Build this branch to use v1.6.2.
 
-## Installation
+## Quick start
 
-Requires OP-1 Field OS **1.7.3** with compatible open-field base support (level 5).
-Copy `midiplayer.pack` to the OP-1 Field's **MTP `packs`** folder, then restart/reload as required by open-field. Do not confuse the MTP folder with the ordinary USB disk mode. Put `.mid` files in the open-field-created MTP `midiplayer` folder. Do not keep multiple installed packs with the same `midiplayer` identifier.
+1. Use OP-1 Field OS 1.7.3 with a compatible Level 5 [open-field](https://github.com/LaP0573/open-field) base. Build the pack using the instructions below.
+2. Copy the newly built `midiplayer.pack` to **packs** over MTP. Replace any previous copy with the same pack ID. Reload or restart as required by open-field.
+3. Copy your `.mid` files into the **midiplayer** folder created by open-field over MTP.
+4. Select and enable **midiplayer** as the synth sequencer. Turn blue to choose a song and press blue to play. Press yellow to stop and rewind.
 
 ## Controls
 
-| Control | Action |
-|---|---|
-| Blue encoder turn | Choose MIDI file |
-| Blue encoder press | Play / Pause |
-| Orange encoder turn | Left = ONCE, right = LOOP |
-| White encoder turn | Speed |
-| White encoder press | Stop / rewind |
-| Red encoder turn | Pitch transposition while playing |
-| HELP held | Display contextual controls |
+Use these shortcuts with the menu closed. The built-in HELP screen in 1.6.2 shows outdated view and zoom shortcuts. This table follows [midiplayer_input](midiplayer/midiplayer.cpp#L724-L779).
+
+| Encoder | Turn | Press | SHIFT + turn | SHIFT + press |
+| --- | --- | --- | --- | --- |
+| Blue | Select a file while stopped | Play / pause / resume | — | Stop and rewind |
+| Yellow | Seek during playback or step while paused | Stop and rewind | Previous / next playlist song | Switch piano roll / keyboard |
+| Gray | Speed from 50% to 200% in 5% steps | Once / loop | — | Toggle keyboard autozoom |
+| Red | Transpose by up to 24 semitones either way | Open menu | — | — |
+
+Hold **HELP** to see shortcuts while playback continues. In the menu, turn red to highlight an item and press to select it. Press an editable value, turn to adjust it, then press again to finish. Choose **BACK** or **EXIT** to return.
+
+## Changes since v1.3
+
+### Seek and listen one chord at a time
+
+During playback, each yellow jog step moves five seconds. Pause with blue, then turn yellow to hear the previous or next note onset. Notes starting together form one step. The preview includes notes still held at that point and uses their remaining durations. Press blue to resume from the selected position.
+
+### Files, velocity and playback
+
+- **FILES** lets you browse and load songs while stopped.
+- **VELOCITY** scales new notes by **MASTER**, **BY TRACK** and **BY CHANNEL**. Each multiplier runs from 0% to 200% in 5% steps. The channel list shows channels containing notes. Loading a song resets all three levels to 100%.
+- **PLAYBACK** groups loop, speed and transposition. Loop repeats the current song during single-file playback or the whole list during playlist playback.
+
+### Display
+
+- **ROLL TIME ZOOM** cycles through 1×, 2× and 4×. The vertical range is calculated when the song loads and stays fixed while you seek.
+- **COLOR BY TRACK** cycles four colors across tracks. **ROLL TRACK** shows all tracks or one selected track. This filter only affects the display.
+- **88-KEY PIANO** shows A0–C8 with octave labels. Active white keys light orange and active black keys light red. **PIANO AUTOZOOM** fits the keyboard to the song’s note range.
+
+### Playlist
+
+1. Select a file, then choose **PLAYLIST → ADD CURRENT**. Repeat for each song.
+2. Use **MOVE UP**, **MOVE DOWN** or **REMOVE CURRENT** on the current song. **CLEAR ALL** empties the list.
+3. Enable **SHUFFLE** if desired. Choose **PLAY ALL** or select an entry to start there.
+
+The player saves the order in `midiplayer/playlist.txt`, one exact filename per line including the extension. Keep filenames unchanged so entries can be found.
+
+Automatic transitions include two seconds of silence. Stop cancels the gap. Keep the player page open for automatic advance. If you switch pages, the next file waits until you return.
+
+### Playback fixes in 1.6.2
+
+- Repeated notes retrigger. Playback and piano-roll note lengths match Note-Off events by source track, channel and pitch.
+- Manual playlist jumps stop active notes before replacing the song data. File reads run outside the sequencer tick.
+- Entering COM disk mode requests a stop. Simply hiding the player page to visit SYNTH or TAPE does not request one.
+
+## File support and limits
+
+The [parser](midiplayer/midi_core.cpp) reads SMF formats 0 and 1 with PPQN timing and tempo changes. Format 2 and SMPTE timing are unsupported. The player sends notes through the open-field sequencer interface. External MIDI output depends on OP-1 Field settings. Track and channel velocity controls do not provide independent MIDI output routing.
+
+| Resource | v1.3 | v1.6.2 |
+| --- | ---: | ---: |
+| MIDI file size | 64 KiB | 512 KiB |
+| Stored events including Note-On, Note-Off and tempo | 6,144 | 16,384 |
+| Tracks per song | 32 | 256 |
+
+The player uses fixed buffers. A small file can still exceed the event limit. If **OUT OF MEMORY** appears, check the event and track counts as well as the folder contents.
+
+- Up to 512 MIDI files and a 32 KiB directory listing.
+- Up to 39 bytes per filename including `.mid`. The extension is case-insensitive.
+- Up to 128 playlist entries.
 
 ## Build from source
 
@@ -38,19 +86,8 @@ python -I tools/pack_build.py build3 --recipe midiplayer/recipe.json --profile p
 python -I tools/pack_build.py check --pack midiplayer.pack
 ```
 
-The card source `midiplayer_card.s` is generated by the first command and is **not** part of this source archive. The published pack is the exact supplied 1.3 Scrollfix binary, not a newly rebuilt binary.
-
-## Current limits
-
-- Maximum MIDI file data: 65,536 bytes; maximum parsed events: 6,144; maximum tracks: 32.
-- Playback uses the open-field note interface; it does not provide independent per-channel MIDI output routing.
-- Overlapping repeated note-ons on the same channel and pitch may be imperfectly represented in edge cases.
-- Hardware verification of this exact 1.3 Scrollfix binary should be documented before submitting to the official catalog. Build and structural pack checks alone cannot confirm runtime behavior.
-
-## Integrity
-
-`midiplayer.pack` SHA-256: `6daa84ab8483a79933281394d16667c5fa71800b4573b4e966017811fbc9aeba` (15,220 bytes).
+The generated card source is included in this branch. The first command regenerates it from the recipe. A successful pack check verifies structure only. Hardware behavior still needs confirmation on an OP-1 Field.
 
 ## License
 
-MIT; see `LICENSE`. Verify copyright attribution before public release.
+MIT. See [LICENSE](LICENSE).
