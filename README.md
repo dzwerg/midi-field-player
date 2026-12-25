@@ -15,7 +15,7 @@ This guide covers the [development source](midiplayer/recipe.json). The [main br
 
 ## Controls
 
-Use these shortcuts with the menu closed. The built-in HELP screen in 1.6.2 shows outdated view and zoom shortcuts. This table follows [midiplayer_input](midiplayer/midiplayer.cpp#L724-L779).
+Use these shortcuts with the menu closed. The built-in HELP screen in 1.6.2 shows outdated view and zoom shortcuts. See [issue #1 for the correction and test checklist](https://github.com/dzwerg/midi-field-player/issues/1). This table follows [midiplayer_input](midiplayer/midiplayer.cpp#L724-L779).
 
 | Encoder | Turn | Press | SHIFT + turn | SHIFT + press |
 | --- | --- | --- | --- | --- |
